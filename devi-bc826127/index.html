@@ -648,6 +648,7 @@ html.ed-open{overflow:hidden}
 #dlist .wg-lv li{display:flex;align-items:baseline;gap:8px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);font-size:15px}
 #dlist .wg-lv li b{flex:none;width:1.6em;height:1.6em;border-radius:50%;display:inline-grid;place-items:center;background:var(--def);color:#fff;font-size:13px}
 #dlist .wg .fbtn{align-self:flex-start}
+#dlist .wg-note{font-size:13.5px;font-weight:700;color:var(--wait);background:var(--wait-soft);border-radius:8px;padding:3px 8px}
 /* スマホの特性図鑑：2列・小さめの文字 */
 @media (max-width:520px){
   #dlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -2362,8 +2363,9 @@ const dexCard=(t,g)=>{const [cl,cc]=dexChip(t); let nm=t.n, sub=dexSub(t).split(
 const wgNorm=x=>x.replace(/の(上限|回復速度)/g,'$1').replace(/(上限|回復速度)が?\s*\+?\s*([\d.]+)%増加/g,'$1+$2%').replace(/(上限|回復速度)が?\s*([\d.]+)%低下/g,'$1-$2%').replace(/\s*-\s*([\d.]+)%/g,'-$1%').replace(/(\d)\.0%/g,'$1%');
 function dexGroups(list){const G=new Map(), out=[]; list.forEach(t=>{const m=t.n.match(/^(.*?\D)(\d)$/); const base=m?m[1]:t.n, k=dcatOf(t)+'|'+base; if(!G.has(k)){G.set(k,{base,a:[]}); out.push(G.get(k));} G.get(k).a.push({t,lv:m?+m[2]:1});}); out.forEach(g=>g.a.sort((x,y)=>x.lv-y.lv)); return out;}
 function wgSum(a){const tx=a.map(x=>wgNorm(x.t.tx)), nums=tx.map(x=>x.match(/[\d.]+/g)||[]); if(nums.some(n=>n.length!==nums[0].length)) return tx[0]+' ほか'; let j=0; return tx[0].replace(/[\d.]+/g,v=>{const col=nums.map(n=>n[j]); j++; const lo=col[0], hi=col[col.length-1]; return lo===hi?v:`${lo}〜${hi}`;});}
+const WGNOTE={'陳腐':'陳腐2は、使い方しだいで強いこともあるよ'};
 const dexGroupCard=g=>{if(g.a.length<2) return dexCard(g.a[0].t); const t=g.a[0].t, [cl,cc]=dexChip(t), sub=dexSub(t).split('・'), lv=g.a.map(x=>x.lv);
-  return `<details class="word wg"><summary><header><b>${esc(g.base)}</b><span class="chip ${cc}">${cl}</span></header><p>${esc(wgSum(g.a))}</p><p class="sub">${sub.map(x=>`<span class="ib">${esc(x)}</span>`).join('・')}</p><span class="wg-hint">${g.a.length}段階・押して見る</span></summary><ol class="wg-lv">${g.a.map(x=>`<li><b>${x.lv}</b><span>${esc(wgNorm(x.t.tx))}</span></li>`).join('')}</ol><button type="button" class="fbtn" data-fb="${t.id}" data-fbg="${esc(g.base)}（${lv[0]}〜${lv[lv.length-1]}）">名前・効果がちがう？</button></details>`;};
+  return `<details class="word wg"><summary><header><b>${esc(g.base)}</b><span class="chip ${cc}">${cl}</span></header><p>${esc(wgSum(g.a))}</p>${WGNOTE[g.base]?`<p class="wg-note">${esc(WGNOTE[g.base])}</p>`:''}<p class="sub">${sub.map(x=>`<span class="ib">${esc(x)}</span>`).join('・')}</p><span class="wg-hint">${g.a.length}段階・押して見る</span></summary><ol class="wg-lv">${g.a.map(x=>`<li><b>${x.lv}</b><span>${esc(wgNorm(x.t.tx))}</span></li>`).join('')}</ol><button type="button" class="fbtn" data-fb="${t.id}" data-fbg="${esc(g.base)}（${lv[0]}〜${lv[lv.length-1]}）">名前・効果がちがう？</button></details>`;};
 /* 特性ごとの意見（みんなの装備の意見ボックスに届く） */
 const FBCFG={url:'https://uybgscjkahdcmvkmpdbb.supabase.co',key:'sb_publishable_IVZ4IdQZn4KIt_qahKepRQ_tN2bNJBv'};
 let fbTr=null, fbLast=null;
