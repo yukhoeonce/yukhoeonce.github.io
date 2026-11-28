@@ -1115,7 +1115,7 @@ details.nv-step summary{cursor:pointer;font-size:16px}
 <footer class="site gut">
   <div class="wrap">
     <span>非公式のファンサイトです。ゲームの名称・内容の権利は © NetEase / Starry Studio に帰属します。 <button type="button" class="intro-link" data-intro-open>このサイトについて</button></span>
-    <span>確率はゲーム内の融合プレビューと同じ考え方で計算していますが、アップデートで変わることがあります。いちばん新しい内容は<span style="white-space:nowrap">ゲーム内の表示を見てね。</span></span>
+    <span>けいさん機・つくり方ナビの確率は目安です。いちばん正確なのは<span style="white-space:nowrap">ゲーム内の融合画面だよ。</span></span>
     <span><a href="https://yukhoeonce.github.io/">OnceHumanシナリオガイド</a> ・ <a href="https://yukhoeonce.github.io/mod/">MOD講座</a> ・ <a href="https://yukhoeonce.github.io/damage/">ダメージラボ</a> ・ <a href="https://yukhoeonce.github.io/builds/">みんなの装備</a></span>
   </div>
 </footer>
@@ -1273,17 +1273,13 @@ const WORDS=[
  ['主素材','fuse','融合の親にする2体のデビ。融合しても消えないけど、残りの融合回数が1へる。'],
  ['融合材料','fuse','親と一緒に入れるもの。最大3種類。デビ・動物・家具・魚・誘発剤など。始めた瞬間に消えて、中止しても戻らない。'],
  ['融合回数','fuse','そのデビがあと何回親になれるか。ほとんどのデビは1回で、融合で生まれた子も1回。0になっても材料にはできる。'],
- ['重み','fuse','生まれる種類を決めるくじの数。親1体1000、材料に入れた同じ種類のデビ1000、種族変異誘発剤1個5000。'],
- ['圧縮','fuse','100%ルートで材料の枠が足りなくなったとき、同じ組み合わせの個体をもう1体作るターン。'],
- ['100%ルート','fuse','同じ特性を2体分そろえて（0.5＋0.5＝1点）、確率100%だけで理想のデビを作るやり方。'],
  ['特性','trait','デビに付いているおまけの効果。共通・タイプ・変異の枠ごとに1個まで。'],
  ['共通枠','trait','どのタイプのデビにも付く特性の枠。予備エネルギー・ありふれるパワーなど。ほとんどの色違いもここを使う。'],
  ['タイプ枠','trait','戦闘・領地・創作物それぞれ専用の特性の枠。生まれたデビのタイプと合わないものは消える。'],
  ['変異枠','trait','動物・家具を材料に入れたときだけ付く特性の枠。融合でしか手に入らない。'],
- ['無特性','trait','特性が1つもないデビ。材料にすると、その場の全部の特性に＋0.1点。'],
+ ['無特性','trait','特性が1つもないデビ。'],
  ['色違い','trait','見た目がちがうデビ。特性あつかいで枠を1つ使う。生まれたのが同じ種類のときだけ残る。'],
  ['ハズレ特性','trait','憂鬱・陳腐・怠惰・怠け者など、マイナスの効果の特性。'],
- ['0.5点ルール','trait','親か材料のデビが持っている特性は1体ごとに0.5点。枠の合計が1点より少なければそのまま確率、1点以上なら割合で分ける。'],
  ['シナリオ専用スキル','trait','縦長のひし形のアイコンの技。これが付いていると、見た目が無特性でも無特性あつかいにならない。'],
  ['6つの傾向','trait','攻撃バフ・HPバフ・物理攻撃力・特殊攻撃力・物理防御力・特殊防御力。融合のたびにランダムで決まる。'],
  ['種族変異誘発剤','item','材料に入れると、その種類のくじが1個につき5000増える。'],
@@ -1291,8 +1287,8 @@ const WORDS=[
  ['混沌デビ','item','混沌変異誘発剤で生まれる特別なデビ。混沌の特性が付く。融合回数は0（混沌・蝶の夢は例外っぽい）。'],
  ['シーズン誘発剤','item','月の予兆・逆行する星・異形との共生・グラビティアビスの変異誘発剤。決まったデビに色違いを付けるけど、その色違いは融合で引き継げない。'],
  ['異次元の収容','srv','融合のルールが多いシナリオ。異次元・混沌の特性と、技（スキル）がある。'],
- ['技（スキル）','srv','異次元の収容で覚える技。最大3つ。親2体が同じ技なら100%残る。'],
- ['スキル変異誘発剤','srv','異次元の収容で技を付ける誘発剤。1個で50%、2個で100%。'],
+ ['技（スキル）','srv','異次元の収容で覚える技。最大3つ。'],
+ ['スキル変異誘発剤','srv','異次元の収容で技を付ける誘発剤。'],
  ['逆位エネルギーランク','srv','グレードS/A/Bのこと。収容したときに陣営がもらえる逆位エネルギーが変わる。融合では引き継がれない。']
 ];
 const WMAP=Object.fromEntries(WORDS.map(w=>[w[0],w]));
@@ -1659,12 +1655,11 @@ const ADV=[
  <p>シナリオ「${T('異次元の収容')}」のサーバーは、融合のルールが少し多いよ。ほかのシナリオで遊ぶなら読み飛ばしてOK。</p>
  <ul>
   <li>特性は5種類。共通・タイプ・変異はどのシナリオでも効く。「異次元」（召喚したときの攻撃力・HPなどが上がる）と「混沌」は、このシナリオでだけ効く。</li>
-  <li>${T('技（スキル）')}は最大3つ。親2体が同じ技を持っていると100%残り続けるので、いらない技は早めに消そう。生まれる種類が覚えられない技は消えるので、欲しい技だけを移せる（例：ビッグ・アイの技をレッド・ドラゴンへ）。3つを超えると、その中からランダムで3つ。融合画面で100%の技は必ず残り、50%の技はランダム。3級の技は、野生で捕まえたデビからしか手に入らないと言われているよ。</li>
-  <li>無特性あつかいは「特性なし＋技なし」（必殺技は数えない）。釣った子は技を覚えていないので使いやすい（寒いエリアは極寒クラゲ、それ以外はデンキウナギ）。</li>
-  <li>${T('種族変異誘発剤')}：ボスを倒して勝利のバッジ → 4体のボスのショップで種コード（1日3つまで）→ 拠点で誘発剤にする（共生レベル8から）。誘発剤で生まれた子は特性も技もない＝無特性。レッド・ドラゴンはこのサーバーでは野生にいないので、この方法で作る。</li>
-  <li>${T('スキル変異誘発剤')}：1個で50%、2個で100%。</li>
+  <li>デビが${T('技（スキル）')}を覚える（最大3つ）。</li>
+  <li>${T('種族変異誘発剤')}：ボスを倒して勝利のバッジ → 4体のボスのショップで種コード（1日3つまで）→ 拠点で誘発剤にする（共生レベル8から）。レッド・ドラゴンはこのサーバーでは野生にいないので、この方法で作る。</li>
+  <li>${T('スキル変異誘発剤')}：技を付ける誘発剤。</li>
   <li>${T('混沌変異誘発剤')}：混沌ボス（カオスの試練、共生レベル9から）を5回倒すと1個ぶん。</li>
-  <li>グレード S/A/B は「${T('逆位エネルギーランク')}」。融合では引き継がれない。</li>
+  <li>グレード S/A/B は「${T('逆位エネルギーランク')}」。</li>
   <li>融合結果の画面では異能・活性が見えないので、カバンで確認しよう。</li>
  </ul>
  <div class="note"><b>けいさん機について</b>　けいさん機は通常サーバーの計算だよ。異次元・技の枠は入っていない。</div>`}
@@ -1793,12 +1788,11 @@ const BASIC=[
  <p>シナリオ「${T('異次元の収容')}」のサーバーは、融合のルールが少し多いよ。ほかのシナリオで遊ぶなら読み飛ばしてOK。</p>
  <ul>
   <li>特性は5種類。共通・タイプ・変異はどのシナリオでも効く。「異次元」（召喚したときの攻撃力・HPなどが上がる）と「混沌」は、このシナリオでだけ効く。</li>
-  <li>${T('技（スキル）')}は最大3つ。親2体が同じ技を持っていると100%残り続けるので、いらない技は早めに消そう。生まれる種類が覚えられない技は消えるので、欲しい技だけを移せる（例：ビッグ・アイの技をレッド・ドラゴンへ）。3つを超えると、その中からランダムで3つ。融合画面で100%の技は必ず残り、50%の技はランダム。3級の技は、野生で捕まえたデビからしか手に入らないと言われているよ。</li>
-  <li>無特性あつかいは「特性なし＋技なし」（必殺技は数えない）。釣った子は技を覚えていないので使いやすい（寒いエリアは極寒クラゲ、それ以外はデンキウナギ）。</li>
-  <li>${T('種族変異誘発剤')}：ボスを倒して勝利のバッジ → 4体のボスのショップで種コード（1日3つまで）→ 拠点で誘発剤にする（共生レベル8から）。誘発剤で生まれた子は特性も技もない＝無特性。レッド・ドラゴンはこのサーバーでは野生にいないので、この方法で作る。</li>
-  <li>${T('スキル変異誘発剤')}：1個で50%、2個で100%。</li>
+  <li>デビが${T('技（スキル）')}を覚える（最大3つ）。</li>
+  <li>${T('種族変異誘発剤')}：ボスを倒して勝利のバッジ → 4体のボスのショップで種コード（1日3つまで）→ 拠点で誘発剤にする（共生レベル8から）。レッド・ドラゴンはこのサーバーでは野生にいないので、この方法で作る。</li>
+  <li>${T('スキル変異誘発剤')}：技を付ける誘発剤。</li>
   <li>${T('混沌変異誘発剤')}：混沌ボス（カオスの試練、共生レベル9から）を5回倒すと1個ぶん。</li>
-  <li>グレード S/A/B は「${T('逆位エネルギーランク')}」。融合では引き継がれない。</li>
+  <li>グレード S/A/B は「${T('逆位エネルギーランク')}」。</li>
   <li>融合結果の画面では異能・活性が見えないので、カバンで確認しよう。</li>
  </ul>
  <div class="note"><b>けいさん機について</b>　けいさん機は通常サーバーの計算だよ。異次元・技の枠は入っていない。</div>`}
@@ -2034,7 +2028,7 @@ function loadPreset(k){
 function resetCalc(){
   CS={p:[P0(NEKO),P0(NEKO)],m:[NONE(),NONE(),NONE()],goal:{},view:'',why:CS?CS.why===true:false,preset:'',ui:2};
 }
-if(validCS(st.cs)){CS=st.cs; if(typeof CS.view!=='string') CS.view=''; if(typeof CS.preset!=='string'||(CS.preset&&!PRESETS[CS.preset])) CS.preset=''; if(CS.ui!==2){CS.why=false; CS.ui=2;} CS.why=CS.why===true;}
+if(validCS(st.cs)){CS=st.cs; if(typeof CS.view!=='string') CS.view=''; if(typeof CS.preset!=='string'||(CS.preset&&!PRESETS[CS.preset])) CS.preset=''; if(CS.ui!==2){CS.why=false; CS.ui=2;} CS.why=false;}
 else loadPreset('copy80');
 
 function fixTraits(o){
@@ -2124,7 +2118,7 @@ const WANTS=[
  ['mut','種類を変える','種族変異誘発剤','71%','FLASK','#9fd6ff'],
  ['season','シーズンの色違い','誘発剤2個','80%','FLASK','#9fd6ff'],
  ['route','特性3つを100%で','100%ルート','100%','DEVI','#ff9fbd'],
- ['purge','ハズレを追い出す','色違いの親で（上級）','44%','DEVI','#9be8d4'],
+ ['purge','ハズレを追い出す','色違いの親で','44%','DEVI','#9be8d4'],
  ['kind','ちがうタイプを混ぜる','消える特性を見る','','SWORD','#ff9fbd'],
  ['lv','レベルの決まり方','異能5と2の親','','GEAR','#c9b3ff']
 ];
@@ -2148,7 +2142,7 @@ function podTok(who,R){
   const isP=who[0]==='p', j=+who.slice(1), o=isP?CS.p[j]:CS.m[j], L=isP?'親'+'AB'[j]:'材料'+(j+1);
   let ic='BLANK', col='var(--surface)', nm='＋ 入れる', sub='', trs='', cnt=0, cls=' empty';
   if(isP){const D=DEV[o.sp]; cls=' p'; ic='DEVI'; col=TYCOL[D.t]; nm=D.n; sub=`<span class="tk-lv">異能${o.dg}・活性${o.bl}</span>`; trs=trChips(o);}
-  else if(o.k==='dev'){const D=DEV[o.sp], has=['c','r','m'].some(g=>o[g]); cls=''; ic=has?'MAT':'BLANK'; col=has?TYCOL[D.t]:'#c9b3ff'; nm=D.n; trs=has?trChips(o):`<i class="n">無特性 ＋0.1点</i>`;
+  else if(o.k==='dev'){const D=DEV[o.sp], has=['c','r','m'].some(g=>o[g]); cls=''; ic=has?'MAT':'BLANK'; col=has?TYCOL[D.t]:'#c9b3ff'; nm=D.n; trs=has?trChips(o):`<i class="n">無特性</i>`;
     if(R.offMd.includes(j)) sub=`<span class="tk-note">種類のくじには入らない</span>`;}
   else if(o.k==='item'){const it=ITEM[o.it], t=TR[it.trait]; cls=''; ic='PAW'; col='#ffe27a'; nm=itemShort(it); trs=t?`<i class="${slotOf(t.ty)}">${esc(trShort(t))}</i>`:'';}
   else if(o.k==='mut'){const u=MUT[o.mu]; cls=''; ic='FLASK'; col='#9fd6ff'; nm=u.label; cnt=o.n; trs=`<i class="n">${u.k[0]==='u'?'種類を変える':u.k[0]==='x'?'混沌版にする':'色違いを付ける'}</i>`;}
@@ -2182,7 +2176,7 @@ function renderOut(R,GI){
   h+=R.sp.map(x=>{const d=DEV[x.s]; return `<button type="button" class="sprow" id="sv-${x.s}" data-view="${x.s}" aria-pressed="${x.s===view}"><span class="nm">${esc(d.n)}<span class="chip ${TYPEC[d.t]}">${TYPEN[d.t]}</span>${d.chaos?'<span class="chip c-kw">混沌</span>':''}</span><span class="v">${pct(x.p)}</span><span class="bar"><i style="width:${x.p*100}%"></i></span></button>`;}).join('');
   if(R.sp.length>1) h+=`<p class="mini">押すと、その種類が生まれたときの特性に切りかわるよ。</p>`;
   if(CS.why) h+=`<p class="why">くじの数：${R.sp.map(x=>`${esc(DEV[x.s].n)} ${x.w}（${[x.why.h?`親${x.why.h}体`:'',x.why.md?`材料のデビ${x.why.md}体`:'',x.why.mu?`誘発剤${x.why.mu}`:''].filter(Boolean).join('＋')}）`).join('、')}　合計 ${R.tot}${R.offMd.length?`<br>${R.offMd.map(j=>'材料'+(j+1)).join('・')}のデビは、親にも誘発剤にもない種類なので、くじに入らないよ。`:''}</p>`;
-  h+=`</div><button type="button" class="togl" id="whyT" data-why aria-pressed="${!!CS.why}">点数の内訳を見る</button>`;
+  h+=`</div>`;
   h+=`<div class="out-sec"><h4>TRAITS　${esc(D.n)}が生まれたときの特性</h4><p class="mini">★を押すと「ねらう特性」になるよ（「空」の★は、その枠を空にしたいとき）。</p>`;
   for(const g of ['c','r','m','x']){
     const o=T.G[g];
@@ -2190,7 +2184,7 @@ function renderOut(R,GI){
     const rows=o?o.rows:[], emp=o?o.empty:1;
     const segs=rows.map((r,i)=>({p:r.p,c:SEGC[i%SEGC.length],l:trShort(TR[r.t])}));
     if(emp>1e-9) segs.push({p:emp,c:'se',l:'空'});
-    h+=`<div class="slotres ${g}"><header><b>${SLOTLAB(g,D)}</b><small>${o?`合計 ${fmtPt(o.sum)}点・${o.lt?'1点より少ないのでそのまま確率':'1点以上なので割合で分ける'}`:'特性なし'}</small></header>${sbar(segs,false)}`;
+    h+=`<div class="slotres ${g}"><header><b>${SLOTLAB(g,D)}</b><small>${o?'':'特性なし'}</small></header>${sbar(segs,false)}`;
     h+=rows.map((r,i)=>trow(g,r,trShort(TR[r.t]),SEGC[i%SEGC.length])).join('');
     if(emp>1e-9) h+=trow(g,emp,'空（特性なし）','se',true);
     h+=`</div>`;
@@ -2973,7 +2967,7 @@ function renderNavi(still){
     ['f','仕上げつき素材ルート','素材ルートで特性をそろえたあと、最後に親を5/5の無特性2体にして、そろえた特性持ちを全部素材に入れる。特性は100%、子も約90%で5/5になるので、レベル上げがほぼいらない。'],
     ['m','素材ルート','特性持ちを各3体ずつ（特性1つなら2体）集めて、親は「特性持ち＋無特性」、特性持ちを素材に入れて100%でまとめる。足りない分はコピーでふやす。'],
     ['g','2段階ルート','先に共通・タイプの特性だけを確率でまとめて2体作り、最後に動物・家具を2つ入れて100%で足す。動物・家具を使う数が少なめ。'],
-    ['t','66.7%説ルート','「持ち主2体ぶん（1点）あれば、表示が66.7%でも失敗なしの報告が多い」という説を信じた場合の計算。まだ検証されてないので参考までに。']].filter(r=>SM[r[0]]);
+    ['t','66.7%説ルート','「持ち主が2体そろっていれば、表示が66.7%でも失敗なしの報告が多い」という説を信じた場合の計算。まだ検証されてないので参考までに。']].filter(r=>SM[r[0]]);
   const RS={}; RT.forEach(([k])=>RS[k]=tot(SM[k].st));
   const same=(x,y)=>RS[x]&&RS[y]&&Math.abs(RS[x].fz-RS[y].fz)<0.6&&Math.abs(RS[x].bl-RS[y].bl)<2&&Math.abs(RS[x].an-RS[y].an)<1.5;
   const hidden=[];
@@ -3077,7 +3071,7 @@ function renderNavi(still){
        <li>失敗しても、生まれた子が欲しい特性を1つでも持っていれば、次の親に使える。</li>
        <li>親にしたデビは融合回数が0になるけど、特性があるなら<b>材料</b>に回すと点が足される。</li>
        <li>${s.rt==='l'?'毎回、<b>片方の親を5/5の無特性</b>にして、成功率と「子が5/5になる確率」がどちらも高い組み方をえらぶ。そろった時にはもう5/5に近いので、レベル上げが少ない。':s.rt==='s'?'毎回、<b>成功率が高くて無特性をあまり使わない組み方</b>をえらぶ。特性持ちの子や親にしたデビを材料に回すと、無特性を節約できるよ。':'毎回、手持ちの中で<b>いちばん成功率が高い組み方</b>をえらぶ。'}</li>
-       ${s.rt==='t'?'<li>このルートは「持ち主2体ぶんで1点あれば失敗しない」説で計算してる。表示が66.7%の所で失敗することもあるかも。</li>':''}
+       ${s.rt==='t'?'<li>このルートは「持ち主が2体そろっていれば失敗しない」説で計算してる。表示が66.7%の所で失敗することもあるかも。</li>':''}
        <li>${s.rt==='g'?'そろった子が<b>融合回数の残ってる状態で2体</b>できたら、次のSTEPで動物・家具を足す。':'全部そろった子ができて、同じ特性セットを持つデビ（融合回数0でOK）がもう1体あれば、次のレベル上げへ。'}</li>
       </ul>
       <div class="btnrow">${nvBtn(NVCFG.length-1)}</div>${nvBranchHtml(P,s.rt,S)}</div>`;
@@ -3239,8 +3233,8 @@ function renderErase(still){
     if(x.tp) li.push('消したい子は<b>親</b>なので、融合しても消えないよ（融合回数が1へる）。失敗しても、回数が残ってればもう一回ためせる。');
     else if(x.used.includes('t')) li.push('消したい子は<b>材料</b>なので、融合すると消えるよ。失敗すると元にもどせないから、先にコピーしておくと安心。');
     if(x.cpP) li.push('同じ特性セットの子を親にしてるよ（こっちも融合回数が1へる）。');
-    if(!blanks&&R.er.length) li.push('無特性の材料は入れてないよ。入れると、消したい特性の点数まで上がっちゃうから。');
-    if(x.used.includes('hc')||x.used.includes('hr')) li.push('「この特性だけの子」を材料にすると、残したい特性だけ点数が上がって残りやすくなる。');
+    if(!blanks&&R.er.length) li.push('無特性の材料は入れてないよ。入れると、消したい特性まで残りやすくなっちゃうから。');
+    if(x.used.includes('hc')||x.used.includes('hr')) li.push('「この特性だけの子」を材料にすると、残したい特性だけ残りやすくなる。');
     if(x.used.includes('a')) li.push('動物・家具を材料にすると、変異の枠の特性が残りやすくなる。');
     h+=`<div class="card er-opt"><h3>組み方${i+1}（成功率 ${pct(x.r.p)}）</h3>${erFlow(x.cfg,x.r)}
      <p class="mini">平均で${tries}回くらい融合すれば1回成功する計算だよ。</p><ul class="nv-li">${li.map(t=>`<li>${t}</li>`).join('')}</ul>
@@ -3327,8 +3321,8 @@ function renderCopy(still){
     if(x.n1===2) li.push('両方の親が同じ特性を持ってるから100%。親は2体とも残るよ（融合回数が1ずつへる）。');
     else if(x.n1===1) li.push('特性を持ってる子は<b>親</b>なので消えないよ（融合回数が1へる）。');
     if(x.used.includes('h')) li.push('材料にした特性持ちの子は消えるよ。融合回数0の子を材料に回すのがむだがない。');
-    if(blanks) li.push(`無特性の材料は1体ごとに、その場の特性全部に＋0.1点。${blanks}体で＋${(blanks/10).toFixed(1)}点。`);
-    if(x.used.includes('a')) li.push('動物・家具は1つで0.5点。2つで1点＝100%。');
+    if(blanks) li.push(`無特性の材料を${blanks}体入れて、成功率を上げてるよ。`);
+    if(x.used.includes('a')) li.push('動物・家具は2つ入れると、その特性が付く確率がぐっと上がる。');
     h+=`<div class="card er-opt"><h3>組み方${i+1}（成功率 ${pct(x.r.p)}）</h3>${erFlow2(x.cfg,x.r)}<ul class="nv-li">${li.map(t=>`<li>${t}</li>`).join('')}</ul>
      <div class="btnrow"><button type="button" class="btn sub sm" data-cpcalc="${i}">けいさん機で開く</button></div></div>`;
   });
