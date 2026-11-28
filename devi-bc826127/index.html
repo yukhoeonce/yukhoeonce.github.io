@@ -638,17 +638,21 @@ html.ed-open{overflow:hidden}
 .fb-msg{font-size:13.5px;font-weight:700}
 .fb-msg.ok{color:#1f8a5b}
 .fb-msg.ng{color:#c2334f}
-#dlist .wg>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:6px}
-#dlist .wg>summary::-webkit-details-marker{display:none}
-#dlist .wg-hint{align-self:flex-start;font-size:12.5px;font-weight:700;color:var(--def);background:var(--def-soft);border:2px solid var(--def);border-radius:999px;padding:1px 10px;margin-top:2px}
-#dlist .wg-hint::before{content:'▸ ';display:inline-block}
-#dlist .wg[open]{grid-column:1/-1}
-#dlist .wg[open] .wg-hint::before{content:'▾ '}
-#dlist .wg-lv{list-style:none;margin:6px 0 2px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
-#dlist .wg-lv li{display:flex;align-items:baseline;gap:8px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);font-size:15px}
-#dlist .wg-lv li b{flex:none;width:1.6em;height:1.6em;border-radius:50%;display:inline-grid;place-items:center;background:var(--def);color:#fff;font-size:13px}
-#dlist .wg .fbtn{align-self:flex-start}
-#dlist .wg-note{font-size:13.5px;font-weight:700;color:var(--wait);background:var(--wait-soft);border-radius:8px;padding:3px 8px}
+#dlist .wg{cursor:pointer}
+#dlist .wg:focus-visible{outline:3px solid var(--def);outline-offset:2px}
+.wg-hint{align-self:flex-start;font-size:12.5px;font-weight:700;color:var(--def);background:var(--def-soft);border:2px solid var(--def);border-radius:999px;padding:1px 10px;margin-top:auto}
+#wgs{align-items:center}
+.wgbox{display:flex;flex-direction:column;gap:10px;max-width:560px;max-height:calc(100dvh - 32px);overflow:auto}
+.sheet .wgbox .wg-lv li b{font-family:inherit;font-weight:800;font-size:14px}
+.wgbox header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wgbox header b{font-size:20px}
+.wgbox p{font-size:16px}
+.wgbox .sub{font-size:13px;color:var(--muted);line-height:1.5}
+.wg-lv{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.wg-lv li{display:flex;align-items:baseline;gap:10px;border:2px solid var(--line);border-radius:10px;padding:7px 12px;background:var(--bg);font-size:16px}
+.wg-lv li b{flex:none;width:1.6em;height:1.6em;border-radius:50%;display:inline-grid;place-items:center;background:var(--def);color:#fff;font-size:13px}
+.wgbox .fbtn{align-self:flex-start}
+.wg-note{font-size:13.5px;font-weight:700;color:var(--wait);background:var(--wait-soft);border-radius:8px;padding:3px 8px}
 /* スマホの特性図鑑：2列・小さめの文字 */
 @media (max-width:520px){
   #dlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -660,8 +664,7 @@ html.ed-open{overflow:hidden}
   #dlist .word .sub{font-size:11.5px}
   #dlist .fbtn{font-size:11px;padding:3px 8px;margin-top:auto}
   #dlist .wg-hint{font-size:11px;padding:1px 7px}
-  #dlist .wg-lv{grid-template-columns:1fr}
-  #dlist .wg-lv li{font-size:13px;padding:5px 8px}
+  #dlist .wg-note{font-size:11.5px}
 }
 .word .sub .ib{display:inline-block}
 /* スマホのレッスン図：カードを小さめにして1行に多く入れる */
@@ -1105,6 +1108,12 @@ details.nv-step summary{cursor:pointer;font-size:16px}
   </div>
 </div>
 
+<div class="sheet" id="wgs" hidden>
+  <div class="card box wgbox" role="dialog" aria-modal="true" aria-labelledby="wgT">
+    <header><b id="wgT"></b><button class="x" id="wgX" aria-label="閉じる">×</button></header>
+    <div id="wgB"></div>
+  </div>
+</div>
 <div class="sheet" id="fbs" hidden>
   <div class="card box fbbox" role="dialog" aria-modal="true" aria-labelledby="fbT">
     <header><b id="fbT">特性について教えて</b><button class="x" id="fbX" aria-label="閉じる">×</button></header>
@@ -2364,8 +2373,15 @@ const wgNorm=x=>x.replace(/の(上限|回復速度)/g,'$1').replace(/(上限|回
 function dexGroups(list){const G=new Map(), out=[]; list.forEach(t=>{const m=t.n.match(/^(.*?\D)(\d)$/); const base=m?m[1]:t.n, k=dcatOf(t)+'|'+base; if(!G.has(k)){G.set(k,{base,a:[]}); out.push(G.get(k));} G.get(k).a.push({t,lv:m?+m[2]:1});}); out.forEach(g=>g.a.sort((x,y)=>x.lv-y.lv)); return out;}
 function wgSum(a){const tx=a.map(x=>wgNorm(x.t.tx)), nums=tx.map(x=>x.match(/[\d.]+/g)||[]); if(nums.some(n=>n.length!==nums[0].length)) return tx[0]+' ほか'; let j=0; return tx[0].replace(/[\d.]+/g,v=>{const col=nums.map(n=>n[j]); j++; const lo=col[0], hi=col[col.length-1]; return lo===hi?v:`${lo}〜${hi}`;});}
 const WGNOTE={'陳腐':'陳腐2は、使い方しだいで強いこともあるよ'};
-const dexGroupCard=g=>{if(g.a.length<2) return dexCard(g.a[0].t); const t=g.a[0].t, [cl,cc]=dexChip(t), sub=dexSub(t).split('・'), lv=g.a.map(x=>x.lv);
-  return `<details class="word wg"><summary><header><b>${esc(g.base)}</b><span class="chip ${cc}">${cl}</span></header><p>${esc(wgSum(g.a))}</p>${WGNOTE[g.base]?`<p class="wg-note">${esc(WGNOTE[g.base])}</p>`:''}<p class="sub">${sub.map(x=>`<span class="ib">${esc(x)}</span>`).join('・')}</p><span class="wg-hint">${g.a.length}段階・押して見る</span></summary><ol class="wg-lv">${g.a.map(x=>`<li><b>${x.lv}</b><span>${esc(wgNorm(x.t.tx))}</span></li>`).join('')}</ol><button type="button" class="fbtn" data-fb="${t.id}" data-fbg="${esc(g.base)}（${lv[0]}〜${lv[lv.length-1]}）">名前・効果がちがう？</button></details>`;};
+let WGS=[];
+const dexGroupCard=g=>{if(g.a.length<2) return dexCard(g.a[0].t); const t=g.a[0].t, [cl,cc]=dexChip(t), sub=dexSub(t).split('・'); WGS.push(g); const k=WGS.length-1;
+  return `<article class="word wg" role="button" tabindex="0" data-wg="${k}" aria-haspopup="dialog"><header><b>${esc(g.base)}</b><span class="chip ${cc}">${cl}</span></header><p>${esc(wgSum(g.a))}</p>${WGNOTE[g.base]?`<p class="wg-note">${esc(WGNOTE[g.base])}</p>`:''}<p class="sub">${sub.map(x=>`<span class="ib">${esc(x)}</span>`).join('・')}</p><span class="wg-hint">${g.a.length}段階・押して見る</span></article>`;};
+let wgLast=null;
+function openWg(k,el){const g=WGS[k]; if(!g) return; wgLast=el; const t=g.a[0].t, [cl,cc]=dexChip(t), sub=dexSub(t).split('・'), lv=g.a.map(x=>x.lv);
+  $('#wgT').textContent=g.base;
+  $('#wgB').innerHTML=`<p><span class="chip ${cc}">${cl}</span>　${esc(wgSum(g.a))}</p>${WGNOTE[g.base]?`<p class="wg-note">${esc(WGNOTE[g.base])}</p>`:''}<ol class="wg-lv">${g.a.map(x=>`<li><b>${x.lv}</b><span>${esc(wgNorm(x.t.tx))}</span></li>`).join('')}</ol><p class="sub">${sub.map(x=>`<span class="ib">${esc(x)}</span>`).join('・')}</p><button type="button" class="fbtn" data-fb="${t.id}" data-fbg="${esc(g.base)}（${lv[0]}〜${lv[lv.length-1]}）">名前・効果がちがう？</button>`;
+  phrase($('#wgB')); $('#wgs').hidden=false; $('#wgX').focus();}
+function closeWg(){if($('#wgs').hidden) return; $('#wgs').hidden=true; if(wgLast) wgLast.focus({preventScroll:true});}
 /* 特性ごとの意見（みんなの装備の意見ボックスに届く） */
 const FBCFG={url:'https://uybgscjkahdcmvkmpdbb.supabase.co',key:'sb_publishable_IVZ4IdQZn4KIt_qahKepRQ_tN2bNJBv'};
 let fbTr=null, fbLast=null;
@@ -2385,8 +2401,11 @@ async function sendFbs(){
 }
 $('#fbX').onclick=closeFbs; $('#fbSend').onclick=sendFbs;
 $('#fbs').addEventListener('click',e=>{if(e.target.id==='fbs') closeFbs();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#fbs').hidden) closeFbs();});
-$('#dlist').addEventListener('click',e=>{const b=e.target.closest('[data-fb]'); if(b) openFbs(b.dataset.fb,b);});
+$('#wgX').onclick=closeWg;
+$('#wgs').addEventListener('click',e=>{if(e.target.id==='wgs') return closeWg(); const b=e.target.closest('[data-fb]'); if(b) openFbs(b.dataset.fb,b);});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape') return; if(!$('#fbs').hidden) closeFbs(); else closeWg();});
+$('#dlist').addEventListener('click',e=>{const b=e.target.closest('[data-fb]'); if(b) return openFbs(b.dataset.fb,b); const w=e.target.closest('[data-wg]'); if(w) openWg(+w.dataset.wg,w);});
+$('#dlist').addEventListener('keydown',e=>{const w=e.target.closest('[data-wg]'); if(w&&(e.key==='Enter'||e.key===' ')){e.preventDefault(); openWg(+w.dataset.wg,w);}});
 let dcat='c', dlimit=60;
 function renderDex(){
   const q=$('#dq').value.trim();
@@ -2404,7 +2423,7 @@ function renderDex(){
       return `<section class="sks sk-${c}"><h3 class="skh"><span class="chip c-${c}">${h}</span><small>${d?d+'・':''}${g.length}種・色違い${n}こ</small></h3><div class="skgrid">${g.map(([k,v])=>`<details class="skg"><summary><b>${esc(k)}</b><span class="skn">${v.a.length}こ</span></summary><div class="skl">${v.a.map(t=>dexCard(t,k)).join('')}</div></details>`).join('')}</div></section>`;}).join('');
     $('#dmore').innerHTML=''; phrase($('#dlist')); phrase($('#dnote')); return;
   }
-  const grp=dexGroups(list), shown=grp.slice(0,dlimit); list=grp; if(q) $('#dnote').textContent=`「${q}」で探した結果：${grp.length}こ`;
+  WGS=[]; const grp=dexGroups(list), shown=grp.slice(0,dlimit); list=grp; if(q) $('#dnote').textContent=`「${q}」で探した結果：${grp.length}こ`;
   $('#dlist').innerHTML=shown.length?shown.map(dexGroupCard).join(''):`<p class="empty">「${esc(q)}」に当てはまる特性は見つからなかったよ。</p>`;
   $('#dmore').innerHTML=list.length>dlimit?`<button class="btn sub" id="dMore">もっと見る（あと${list.length-dlimit}こ）</button>`:'';
   phrase($('#dlist')); phrase($('#dnote'));
@@ -3508,7 +3527,7 @@ window.addEventListener('scroll',()=>{ if(!WZJ||!WZJ.bar.isConnected) return; co
 const VIEWS=['home','lesson','calc','navi','dex','quiz','words'];
 function route(){
   let v=location.hash.slice(1); if(v==='erase'||v==='copy'){ NVM=v; st.nvm=v; save(); v='navi'; } if(!VIEWS.includes(v)) v='home';
-  $('#fbs').hidden=true;
+  $('#fbs').hidden=true; $('#wgs').hidden=true;
   if(!$('#ed').hidden){$('#ed').hidden=true; ED=null; document.documentElement.classList.remove('ed-open');}
   VIEWS.forEach(k=>{$('#v-'+k).hidden=k!==v;});
   $$('.tabs a[data-v]').forEach(a=>{if(a.dataset.v===v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');});
