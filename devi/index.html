@@ -647,16 +647,21 @@ html.ed-open{overflow:hidden}
 .fb-msg{font-size:13.5px;font-weight:700}
 .fb-msg.ok{color:#1f8a5b}
 .fb-msg.ng{color:#c2334f}
-#dlist .wg>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:6px}
-#dlist .wg>summary::-webkit-details-marker{display:none}
-#dlist .wg-hint{align-self:flex-start;font-size:12.5px;font-weight:700;color:var(--def);background:var(--def-soft);border:2px solid var(--def);border-radius:999px;padding:1px 10px;margin-top:2px}
-#dlist .wg-hint::before{content:'▸ ';display:inline-block}
-#dlist .wg[open]{grid-column:1/-1}
-#dlist .wg[open] .wg-hint::before{content:'▾ '}
-#dlist .wg-lv{list-style:none;margin:6px 0 2px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
-#dlist .wg-lv li{display:flex;align-items:baseline;gap:8px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);font-size:15px}
-#dlist .wg-lv li b{flex:none;width:1.6em;height:1.6em;border-radius:50%;display:inline-grid;place-items:center;background:var(--def);color:#fff;font-size:13px}
-#dlist .wg .fbtn{align-self:flex-start}
+#dlist .wg{cursor:pointer}
+#dlist .wg:focus-visible{outline:3px solid var(--def);outline-offset:2px}
+.wg-hint{align-self:flex-start;font-size:12.5px;font-weight:700;color:var(--def);background:var(--def-soft);border:2px solid var(--def);border-radius:999px;padding:1px 10px;margin-top:auto}
+#wgs{align-items:center}
+.wgbox{display:flex;flex-direction:column;gap:10px;max-width:560px;max-height:calc(100dvh - 32px);overflow:auto}
+.sheet .wgbox .wg-lv li b{font-family:inherit;font-weight:800;font-size:14px}
+.wgbox header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wgbox header b{font-size:20px}
+.wgbox p{font-size:16px}
+.wgbox .sub{font-size:13px;color:var(--muted);line-height:1.5}
+.wg-lv{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.wg-lv li{display:flex;align-items:baseline;gap:10px;border:2px solid var(--line);border-radius:10px;padding:7px 12px;background:var(--bg);font-size:16px}
+.wg-lv li b{flex:none;width:1.6em;height:1.6em;border-radius:50%;display:inline-grid;place-items:center;background:var(--def);color:#fff;font-size:13px}
+.wgbox .fbtn{align-self:flex-start}
+.wg-note{font-size:13.5px;font-weight:700;color:var(--wait);background:var(--wait-soft);border-radius:8px;padding:3px 8px}
 /* スマホの特性図鑑：2列・小さめの文字 */
 @media (max-width:520px){
   #dlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -668,8 +673,7 @@ html.ed-open{overflow:hidden}
   #dlist .word .sub{font-size:11.5px}
   #dlist .fbtn{font-size:11px;padding:3px 8px;margin-top:auto}
   #dlist .wg-hint{font-size:11px;padding:1px 7px}
-  #dlist .wg-lv{grid-template-columns:1fr}
-  #dlist .wg-lv li{font-size:13px;padding:5px 8px}
+  #dlist .wg-note{font-size:11.5px}
 }
 .word .sub .ib{display:inline-block}
 /* スマホのレッスン図：カードを小さめにして1行に多く入れる */
@@ -1115,6 +1119,12 @@ details.nv-step summary{cursor:pointer;font-size:16px}
   </div>
 </div>
 
+<div class="sheet" id="wgs" hidden>
+  <div class="card box wgbox" role="dialog" aria-modal="true" aria-labelledby="wgT">
+    <header><b id="wgT"></b><button class="x" id="wgX" aria-label="閉じる">×</button></header>
+    <div id="wgB"></div>
+  </div>
+</div>
 <div class="sheet" id="fbs" hidden>
   <div class="card box fbbox" role="dialog" aria-modal="true" aria-labelledby="fbT">
     <header><b id="fbT">特性について教えて</b><button class="x" id="fbX" aria-label="閉じる">×</button></header>
@@ -2373,8 +2383,16 @@ const dexCard=(t,g)=>{const [cl,cc]=dexChip(t); let nm=t.n, sub=dexSub(t).split(
 const wgNorm=x=>x.replace(/の(上限|回復速度)/g,'$1').replace(/(上限|回復速度)が?\s*\+?\s*([\d.]+)%増加/g,'$1+$2%').replace(/(上限|回復速度)が?\s*([\d.]+)%低下/g,'$1-$2%').replace(/\s*-\s*([\d.]+)%/g,'-$1%').replace(/(\d)\.0%/g,'$1%');
 function dexGroups(list){const G=new Map(), out=[]; list.forEach(t=>{const m=t.n.match(/^(.*?\D)(\d)$/); const base=m?m[1]:t.n, k=dcatOf(t)+'|'+base; if(!G.has(k)){G.set(k,{base,a:[]}); out.push(G.get(k));} G.get(k).a.push({t,lv:m?+m[2]:1});}); out.forEach(g=>g.a.sort((x,y)=>x.lv-y.lv)); return out;}
 function wgSum(a){const tx=a.map(x=>wgNorm(x.t.tx)), nums=tx.map(x=>x.match(/[\d.]+/g)||[]); if(nums.some(n=>n.length!==nums[0].length)) return tx[0]+' ほか'; let j=0; return tx[0].replace(/[\d.]+/g,v=>{const col=nums.map(n=>n[j]); j++; const lo=col[0], hi=col[col.length-1]; return lo===hi?v:`${lo}〜${hi}`;});}
-const dexGroupCard=g=>{if(g.a.length<2) return dexCard(g.a[0].t); const t=g.a[0].t, [cl,cc]=dexChip(t), sub=dexSub(t).split('・'), lv=g.a.map(x=>x.lv);
-  return `<details class="word wg"><summary><header><b>${esc(g.base)}</b><span class="chip ${cc}">${cl}</span></header><p>${esc(wgSum(g.a))}</p><p class="sub">${sub.map(x=>`<span class="ib">${esc(x)}</span>`).join('・')}</p><span class="wg-hint">${g.a.length}段階・押して見る</span></summary><ol class="wg-lv">${g.a.map(x=>`<li><b>${x.lv}</b><span>${esc(wgNorm(x.t.tx))}</span></li>`).join('')}</ol><button type="button" class="fbtn" data-fb="${t.id}" data-fbg="${esc(g.base)}（${lv[0]}〜${lv[lv.length-1]}）">名前・効果がちがう？</button></details>`;};
+const WGNOTE={'陳腐':'陳腐2は、使い方しだいで強いこともあるよ'};
+let WGS=[];
+const dexGroupCard=g=>{if(g.a.length<2) return dexCard(g.a[0].t); const t=g.a[0].t, [cl,cc]=dexChip(t), sub=dexSub(t).split('・'); WGS.push(g); const k=WGS.length-1;
+  return `<article class="word wg" role="button" tabindex="0" data-wg="${k}" aria-haspopup="dialog"><header><b>${esc(g.base)}</b><span class="chip ${cc}">${cl}</span></header><p>${esc(wgSum(g.a))}</p>${WGNOTE[g.base]?`<p class="wg-note">${esc(WGNOTE[g.base])}</p>`:''}<p class="sub">${sub.map(x=>`<span class="ib">${esc(x)}</span>`).join('・')}</p><span class="wg-hint">${g.a.length}段階・押して見る</span></article>`;};
+let wgLast=null;
+function openWg(k,el){const g=WGS[k]; if(!g) return; wgLast=el; const t=g.a[0].t, [cl,cc]=dexChip(t), sub=dexSub(t).split('・'), lv=g.a.map(x=>x.lv);
+  $('#wgT').textContent=g.base;
+  $('#wgB').innerHTML=`<p><span class="chip ${cc}">${cl}</span>　${esc(wgSum(g.a))}</p>${WGNOTE[g.base]?`<p class="wg-note">${esc(WGNOTE[g.base])}</p>`:''}<ol class="wg-lv">${g.a.map(x=>`<li><b>${x.lv}</b><span>${esc(wgNorm(x.t.tx))}</span></li>`).join('')}</ol><p class="sub">${sub.map(x=>`<span class="ib">${esc(x)}</span>`).join('・')}</p><button type="button" class="fbtn" data-fb="${t.id}" data-fbg="${esc(g.base)}（${lv[0]}〜${lv[lv.length-1]}）">名前・効果がちがう？</button>`;
+  phrase($('#wgB')); $('#wgs').hidden=false; $('#wgX').focus();}
+function closeWg(){if($('#wgs').hidden) return; $('#wgs').hidden=true; if(wgLast) wgLast.focus({preventScroll:true});}
 /* 特性ごとの意見（みんなの装備の意見ボックスに届く） */
 const FBCFG={url:'https://uybgscjkahdcmvkmpdbb.supabase.co',key:'sb_publishable_IVZ4IdQZn4KIt_qahKepRQ_tN2bNJBv'};
 let fbTr=null, fbLast=null;
@@ -2394,8 +2412,11 @@ async function sendFbs(){
 }
 $('#fbX').onclick=closeFbs; $('#fbSend').onclick=sendFbs;
 $('#fbs').addEventListener('click',e=>{if(e.target.id==='fbs') closeFbs();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#fbs').hidden) closeFbs();});
-$('#dlist').addEventListener('click',e=>{const b=e.target.closest('[data-fb]'); if(b) openFbs(b.dataset.fb,b);});
+$('#wgX').onclick=closeWg;
+$('#wgs').addEventListener('click',e=>{if(e.target.id==='wgs') return closeWg(); const b=e.target.closest('[data-fb]'); if(b) openFbs(b.dataset.fb,b);});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape') return; if(!$('#fbs').hidden) closeFbs(); else closeWg();});
+$('#dlist').addEventListener('click',e=>{const b=e.target.closest('[data-fb]'); if(b) return openFbs(b.dataset.fb,b); const w=e.target.closest('[data-wg]'); if(w) openWg(+w.dataset.wg,w);});
+$('#dlist').addEventListener('keydown',e=>{const w=e.target.closest('[data-wg]'); if(w&&(e.key==='Enter'||e.key===' ')){e.preventDefault(); openWg(+w.dataset.wg,w);}});
 let dcat='c', dlimit=60;
 function renderDex(){
   const q=$('#dq').value.trim();
@@ -2413,7 +2434,7 @@ function renderDex(){
       return `<section class="sks sk-${c}"><h3 class="skh"><span class="chip c-${c}">${h}</span><small>${d?d+'・':''}${g.length}種・色違い${n}こ</small></h3><div class="skgrid">${g.map(([k,v])=>`<details class="skg"><summary><b>${esc(k)}</b><span class="skn">${v.a.length}こ</span></summary><div class="skl">${v.a.map(t=>dexCard(t,k)).join('')}</div></details>`).join('')}</div></section>`;}).join('');
     $('#dmore').innerHTML=''; phrase($('#dlist')); phrase($('#dnote')); return;
   }
-  const grp=dexGroups(list), shown=grp.slice(0,dlimit); list=grp; if(q) $('#dnote').textContent=`「${q}」で探した結果：${grp.length}こ`;
+  WGS=[]; const grp=dexGroups(list), shown=grp.slice(0,dlimit); list=grp; if(q) $('#dnote').textContent=`「${q}」で探した結果：${grp.length}こ`;
   $('#dlist').innerHTML=shown.length?shown.map(dexGroupCard).join(''):`<p class="empty">「${esc(q)}」に当てはまる特性は見つからなかったよ。</p>`;
   $('#dmore').innerHTML=list.length>dlimit?`<button class="btn sub" id="dMore">もっと見る（あと${list.length-dlimit}こ）</button>`:'';
   phrase($('#dlist')); phrase($('#dnote'));
@@ -2634,7 +2655,7 @@ function simEL(a,b){
   return v;
 }
 function p55(a,b){ const A=a&&a.dg?a:BLK(), B=b&&b.dg?b:BLK(); return lvDist('dg',A.dg,B.dg)[5]*lvDist('bl',A.bl,B.bl)[5]; }
-function simLoop(S0,d,Mt){ let g=0, n=0; d=Object.assign({},d); while(!(d.dg===5&&d.bl===5)&&g++<200){ Object.assign(d,simLv(d,null)); S0.fz++; S0.bl+=3; n++; } if(n&&Mt) S0.an+=2; return S0; }
+function simLoop(S0,d,Mt){ let g=0, n=0; d=Object.assign({},d); while(!(d.dg===5&&d.bl===5)&&g++<200){ Object.assign(d,simLv(d,null)); S0.fz++; S0.bl+=3; S0.bp++; n++; } if(n&&Mt) S0.an+=2; return S0; }
 const simSure=(pts)=>{ if(!SIMO.trust) return ''; const ks=Object.keys(pts).filter(k=>pts[k]>=1-1e-9); return ks.length===1?ks[0]:''; };
 function simP(par,mats,want){
   let p=1;
@@ -2656,18 +2677,18 @@ function simInit(T){ const inv=[], xy=T.length===2?SXY.n:0;
 function simCopy(S0,g,t,wantCnt1){
   const {inv}=S0, h1=inv.filter(d=>d[g]===t&&d.cnt>=1), h0=inv.filter(d=>d[g]===t&&d.cnt<1);
   let child;
-  if(wantCnt1&&h0.length){ const src=h0[0]; inv.splice(inv.indexOf(src),1); child=Object.assign(simRoll([{},{}],[src,{k:'blank'},{k:'blank'}]),simLv(null,null)); S0.bl+=4; }
-  else if(h1.length){ const src=h1.find(d=>SL.filter(x=>d[x]).length===1)||h1[0]; child=Object.assign(simRoll([src,{}],[{k:'blank'},{k:'blank'},{k:'blank'}]),simLv(src,null)); src.cnt=0; S0.bl+=4; }
-  else if(h0.length){ const src=h0[0]; inv.splice(inv.indexOf(src),1); child=Object.assign(simRoll([{},{}],[src,{k:'blank'},{k:'blank'}]),simLv(null,null)); S0.bl+=4; }
+  if(wantCnt1&&h0.length){ const src=h0[0]; inv.splice(inv.indexOf(src),1); child=Object.assign(simRoll([{},{}],[src,{k:'blank'},{k:'blank'}]),simLv(null,null)); S0.bl+=4; S0.bp+=2; }
+  else if(h1.length){ const src=h1.find(d=>SL.filter(x=>d[x]).length===1)||h1[0]; child=Object.assign(simRoll([src,{}],[{k:'blank'},{k:'blank'},{k:'blank'}]),simLv(src,null)); src.cnt=0; S0.bl+=4; S0.bp++; }
+  else if(h0.length){ const src=h0[0]; inv.splice(inv.indexOf(src),1); child=Object.assign(simRoll([{},{}],[src,{k:'blank'},{k:'blank'}]),simLv(null,null)); S0.bl+=4; S0.bp+=2; }
   else { inv.push({c:'',r:'',m:'',[g]:t,cnt:1,dg:SLV.sdg,bl:SLV.sbl}); S0.find++; return; }
   S0.fz++; if(SL.some(x=>child[x])) inv.push(Object.assign(child,{cnt:1}));
 }
 function simA(T,Mt){
-  const S0={inv:simInit(T),fz:0,bl:0,an:0,find:0}, inv=S0.inv;
+  const S0={inv:simInit(T),fz:0,bl:0,bp:0,an:0,find:0}, inv=S0.inv;
   T.forEach(([g,t],ti)=>{ const tot=(T.length===2&&ti===1)?4:2; let guard=0;
     while(guard++<300){ const c1=inv.filter(d=>d[g]===t&&d.cnt>=1).length, all=inv.filter(d=>d[g]===t).length;
       if(c1>=2&&all>=tot) break; simCopy(S0,g,t,c1<2); } });
-  S0.fz+=(T.length===2?2:0)+(Mt?1:0); S0.bl+=(T.length===2?2:0)+(Mt?(T.length?1:3):0); S0.an+=Mt?2:0;
+  S0.fz+=(T.length===2?2:0)+(Mt?1:0); S0.bl+=(T.length===2?2:0)+(Mt?(T.length?1:3):0); if(Mt&&!T.length) S0.bp+=2; S0.an+=Mt?2:0;
   const hs=g=>inv.filter(d=>d[g[0]]===g[1]&&d.cnt>=1);
   let fin;
   if(T.length===2){ const C=hs(T[0]), Y=hs(T[1]); const c1=simLv(C[0],C[1]), c2=simLv(Y[0],Y[1]); fin=Mt?simLv(c1,c2):c2; }
@@ -2702,7 +2723,7 @@ function simBFirst(T,Mt){
 }
 function simB(T,Mt){
   const want={}, setW={}; T.forEach(([g,t])=>{want[g]=t;setW[g]=t;}); if(Mt) want.m=Mt;
-  const S0={inv:simInit(T),fz:0,bl:0,an:0,find:0}, inv=S0.inv; let guard=0;
+  const S0={inv:simInit(T),fz:0,bl:0,bp:0,an:0,find:0}, inv=S0.inv; let guard=0;
   while(guard++<300){
     const D=inv.find(d=>d.cnt>=1&&has(d,want));
     if(D&&inv.some(e=>e!==D&&has(e,setW))) return simLoop(S0,D,Mt);
@@ -2717,14 +2738,14 @@ function simB(T,Mt){
 }
 function simApply(S0,best){
   const inv=S0.inv, ch=simRoll([best.a.blk?{}:best.a,best.q||{}],best.ms); S0.fz++;
-  if(best.a.blk) S0.bl++; else best.a.cnt=0; if(best.q) best.q.cnt=0; else S0.bl++;
+  if(best.a.blk){S0.bl++;S0.bp++;} else best.a.cnt=0; if(best.q) best.q.cnt=0; else {S0.bl++;S0.bp++;}
   best.ms.forEach(m=>{ if(m.k==='blank') S0.bl++; else if(m.k==='anim') S0.an++; else inv.splice(inv.indexOf(m),1); });
   if(SL.some(x=>ch[x])) inv.push(Object.assign(ch,{cnt:1},simLv(best.a.blk?null:best.a,best.q)));
 }
 function simG(T,Mt){
   if(!Mt||!T.length) return simB(T,Mt);
   const want={}; T.forEach(([g,t])=>want[g]=t);
-  const S0={inv:simInit(T),fz:0,bl:0,an:0,find:0}, inv=S0.inv; let guard=0;
+  const S0={inv:simInit(T),fz:0,bl:0,bp:0,an:0,find:0}, inv=S0.inv; let guard=0;
   while(guard++<300){
     const h1=inv.filter(d=>d.cnt>=1&&has(d,want));
     if(h1.length>=2) break;
@@ -2741,24 +2762,24 @@ function simG(T,Mt){
   return simLoop(S0,simLv(h1[0],h1[1]),Mt);
 }
 function simM(T,Mt){
-  const S0={inv:simInit(T),fz:0,bl:0,an:0,find:0}, inv=S0.inv;
+  const S0={inv:simInit(T),fz:0,bl:0,bp:0,an:0,find:0}, inv=S0.inv;
   const need=T.length===2?[[3,1],[3,0]]:[[2,1]];
   T.forEach(([g,t],i)=>{ const [tot,c1n]=need[i]; let guard=0;
     while(guard++<300){ const c1=inv.filter(d=>d[g]===t&&d.cnt>=1).length, all=inv.filter(d=>d[g]===t).length;
       if(c1>=c1n&&all>=tot) break; simCopy(S0,g,t,c1<c1n); } });
-  const n=T.length===2?(Mt?3:2):1; S0.fz+=n; S0.bl+=n; S0.an+=Mt?2:0;
+  const n=T.length===2?(Mt?3:2):1; S0.fz+=n; S0.bl+=n; S0.bp+=n; S0.an+=Mt?2:0;
   const x=inv.find(d=>d[T[0][0]]===T[0][1]&&d.cnt>=1);
   let fin=simLv(x,null); if(T.length===2){ fin=simLv(fin,null); if(Mt) fin=simLv(fin,null); }
   return simLoop(S0,fin,Mt);
 }
 function simF(T,Mt){
-  const S0={inv:simInit(T),fz:0,bl:0,an:0,find:0}, inv=S0.inv;
+  const S0={inv:simInit(T),fz:0,bl:0,bp:0,an:0,find:0}, inv=S0.inv;
   const need=T.length===2?[[3,1],[3,0]]:[[2,1]];
   T.forEach(([g,t],i)=>{ const [tot,c1n]=need[i]; let guard=0;
     while(guard++<300){ const c1=inv.filter(d=>d[g]===t&&d.cnt>=1).length, all=inv.filter(d=>d[g]===t).length;
       if(c1>=c1n&&all>=tot) break; simCopy(S0,g,t,c1<c1n); } });
-  const n=T.length===2?(Mt?3:2):1; S0.fz+=n; S0.bl+=n; S0.an+=Mt?2:0;
-  S0.fz+=1; S0.bl+=2+(T.length===2&&!Mt?1:0); S0.an+=Mt?1:0;
+  const n=T.length===2?(Mt?3:2):1; S0.fz+=n; S0.bl+=n; S0.bp+=n; S0.an+=Mt?2:0;
+  S0.fz+=1; S0.bl+=2+(T.length===2&&!Mt?1:0); S0.bp+=2; S0.an+=Mt?1:0;
   return simLoop(S0,simLv(null,null),Mt);
 }
 function simGFirst(T,Mt){
@@ -2766,9 +2787,9 @@ function simGFirst(T,Mt){
   const inv=simInit(T); return simBest(inv,inv.filter(d=>d.cnt>=1),want,'',true);
 }
 function simStats(fn,T,Mt,N){
-  const fz=[],bl=[],an=[], t0=Date.now(); for(let i=0;i<N;i++){ if((i>=100&&Date.now()-t0>120)||(i>=20&&Date.now()-t0>500)) break;const r=fn(T,Mt); fz.push(r.fz); bl.push(r.bl); an.push(r.an);}
+  const fz=[],bl=[],bp=[],an=[], t0=Date.now(); for(let i=0;i<N;i++){ if((i>=100&&Date.now()-t0>120)||(i>=20&&Date.now()-t0>500)) break;const r=fn(T,Mt); fz.push(r.fz); bl.push(r.bl); bp.push(r.bp||0); an.push(r.an);}
   const avg=a=>a.reduce((x,y)=>x+y,0)/a.length, q=(a,p)=>{const s=[...a].sort((x,y)=>x-y); return s[Math.min(s.length-1,Math.floor(s.length*p))];};
-  return {fz:avg(fz),fz90:q(fz,.9),bl:avg(bl),an:avg(an)};
+  return {fz:avg(fz),fz90:q(fz,.9),bl:avg(bl),bp:avg(bp),an:avg(an)};
 }
 
 let NVSIM={k:''};
@@ -2847,17 +2868,17 @@ function nvStart(){
     if(T.length===2||Mt){ jobs.push(['m',simM,null,null]); jobs.push(['f',simF,null,null]); } }
   const per=Math.max(250,Math.floor(3000/jobs.length)), res={k}, job={k,jobs,i:0,acc:null,t:0,ex};
   NVJOB=job;
-  const finish=a=>{ const avg=x=>x.reduce((p,q)=>p+q,0)/x.length, q9=x=>{const s=[...x].sort((p,q)=>p-q); return s[Math.min(s.length-1,Math.floor(s.length*.9))];}; return {fz:avg(a.fz),fz90:q9(a.fz),bl:avg(a.bl),an:avg(a.an)}; };
+  const finish=a=>{ const avg=x=>x.reduce((p,q)=>p+q,0)/x.length, q9=x=>{const s=[...x].sort((p,q)=>p-q); return s[Math.min(s.length-1,Math.floor(s.length*.9))];}; return {fz:avg(a.fz),fz90:q9(a.fz),bl:avg(a.bl),bp:avg(a.bp),an:avg(a.an)}; };
   const tick=()=>{
     if(NVJOB!==job) return;
     const t0=Date.now();
     SXY=xy; SEX=job.ex; SLV={sdg:NV.sdg,sbl:NV.sbl,pdg:NV.pdg,pbl:NV.pbl};
     while(job.i<jobs.length&&Date.now()-t0<35){
       const [n,fn,o,ex]=jobs[job.i];
-      if(!job.acc) job.acc={fz:[],bl:[],an:[],ms:0};
+      if(!job.acc) job.acc={fz:[],bl:[],bp:[],an:[],ms:0};
       SIMO=Object.assign({trust:0,save:0,lv:0},o||{});
       const s0=Date.now();
-      try{ for(let r=0;r<10;r++){ const x=fn(T,Mt); job.acc.fz.push(x.fz); job.acc.bl.push(x.bl); job.acc.an.push(x.an); } }
+      try{ for(let r=0;r<10;r++){ const x=fn(T,Mt); job.acc.fz.push(x.fz); job.acc.bl.push(x.bl); job.acc.bp.push(x.bp||0); job.acc.an.push(x.an); } }
       finally{ job.acc.ms+=Date.now()-s0; }
       const N=job.acc.fz.length;
       if(N>=1500||(N>=150&&job.acc.ms>per)||(N>=30&&job.acc.ms>per*3)){
@@ -2988,7 +3009,7 @@ function renderNavi(still){
     else { NVJOB=null; h+=`<div class="card nv-calc"><p>入力ができたら、ボタンを押してね。${NVSIM.k?'（入力が変わったので、もう一回計算してね）':''}</p><button type="button" class="btn" data-nvgo="1">この内容で計算する</button></div>`; }
     el.innerHTML=h; return; }
   const SM=nvSim(P), LP=P.steps[P.steps.length-1], ex=LP.ex.exp;
-  const tot=r=>r?{fz:r.fz,f90:r.fz90,bl:Math.round(r.bl),an:Math.round(r.an)}:null;
+  const tot=r=>r?{fz:r.fz,f90:r.fz90,bl:Math.round(r.bl),bp:r.bp==null?Math.round(r.bl):Math.min(Math.round(r.bl),Math.round(r.bp)),an:Math.round(r.an)}:null;
   const RT=[['a','100%ルート','特性持ちをコピーでふやしてから、100%の融合だけでまとめる。手間は多いけど、まとめる所で失敗しない。'],
     ['b','確率ルート（回数重視）','特性持ちどうしを親にして、毎回いちばん成功率の高い組み方で融合する。失敗しても、特性を持った子は次に使える。'],
     ['s','確率ルート（無特性節約）','成功率と、使う無特性の数のバランスで組み方をえらぶ。融合は少し増えるけど、無特性があまりない時向け。'],
@@ -3012,9 +3033,10 @@ function renderNavi(still){
   if(NV.rd) h+=`<div class="card nv-rdb"><p><b>「${esc(NV.rd.lab)}」になった時の手持ちで計算し直したよ。</b>上の表も、その手持ちに変わってる。</p><div class="btnrow"><button type="button" class="btn sm sub" data-nvundo="1">最初の入力にもどす</button></div></div>`;
   h+=`<div class="card nv-sum"><b>だいたいの目安（${esc(RN)}）</b><ul>
     <li>融合の回数：<b>約${Math.ceil(R.fz)}回</b>（運しだいで前後するよ）</li>
-    <li>${esc(D.n)}の無特性：<b>約${R.bl}体</b>（親・材料・レベル上げ用）</li>
+    <li>${esc(D.n)}の無特性：<b>約${R.bp}体</b>（親にする分）</li>
+    ${R.bl-R.bp>0?`<li>無特性（種類はなんでもOK）：<b>約${R.bl-R.bp}体</b>（材料にする分）</li>`:''}
     ${P.it?`<li>${esc(itemShort(P.it))}：<b>約${R.an}つ</b></li>`:''}
-  </ul><p class="mini">特性持ちも無特性も、ぜんぶ<b>${esc(D.n)}</b>でそろえる前提だよ。親を同じ種類にすると、生まれる種類が100%そろう。</p></div>`;
+  </ul><p class="mini">親は2体とも<b>${esc(D.n)}</b>にする前提だよ。親が同じ種類なら生まれるのも${esc(D.n)}なので、材料の無特性はほかの種類のデビでもOK（無特性のプラスもちゃんと付く）。</p></div>`;
   if(RT.length>1){
     h+=`<div class="card nv-cmp"><b>ルートくらべ</b>（${RT.length}つの作り方を、それぞれ何百回もためしに融合してみた平均）
     <table><tr><th>作り方</th><th>融合</th><th>運悪い時</th><th>無特性</th>${P.it?`<th>${P.it.k[0]==='a'?'動物':'家具'}</th>`:''}</tr>
@@ -3517,7 +3539,7 @@ window.addEventListener('scroll',()=>{ if(!WZJ||!WZJ.bar.isConnected) return; co
 const VIEWS=['home','lesson','calc','navi','dex','quiz','words'];
 function route(){
   let v=location.hash.slice(1); if(v==='erase'||v==='copy'){ NVM=v; st.nvm=v; save(); v='navi'; } if(!VIEWS.includes(v)) v='home';
-  $('#fbs').hidden=true;
+  $('#fbs').hidden=true; $('#wgs').hidden=true;
   if(!$('#ed').hidden){$('#ed').hidden=true; ED=null; document.documentElement.classList.remove('ed-open');}
   VIEWS.forEach(k=>{$('#v-'+k).hidden=k!==v;});
   $$('.tabs a[data-v]').forEach(a=>{if(a.dataset.v===v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');});
