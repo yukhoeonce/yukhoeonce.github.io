@@ -3280,7 +3280,7 @@ function renderErase(still){
      <p class="mini">平均で${tries}回くらい融合すれば1回成功する計算だよ。</p><ul class="nv-li">${li.map(t=>`<li>${t}</li>`).join('')}</ul>
      <div class="btnrow"><button type="button" class="btn sub sm" data-ercalc="${i}">けいさん機で開く</button></div></div>`;
   });
-  if(ers.includes('c')&&(D.t===2||D.t===3)) h+=`<div class="note"><b>ほかのやり方</b>　共通の枠のハズレは、釣れる色違い（${D.t===2?'デンキウナギ':'極寒クラゲ'}）を親にして追い出すやり方もあるよ（上級レッスン「色違いの親でハズレを追い出す」）。生まれるのは${D.t===2?'ウナギ':'クラゲ'}になるので、特性の保管用になる。</div>`;
+  if(ers.includes('c')&&(D.t===2||D.t===3)) h+=`<div class="note"><b>ほかのやり方</b>　共通の枠のハズレは、釣れる色違い（${D.t===2?'デンキウナギ':'極寒クラゲ'}）を親にして追い出すやり方もあるよ。生まれるのは${D.t===2?'ウナギ':'クラゲ'}になるので、特性の保管用になる。</div>`;
   el.innerHTML=h;
 }
 document.addEventListener('change',e=>{const x=e.target.closest&&e.target.closest('[data-er]'); if(!x) return; const k=x.dataset.er; ER[k]=['sp','c','r','m'].includes(k)?x.value:+x.value;
