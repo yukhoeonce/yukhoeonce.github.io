@@ -1291,7 +1291,7 @@ const MUT={}, MUTG=[];
 }
 
 /* ===== 用語 ===== */
-const CATN={base:'デビの基本',fuse:'融合のしくみ',trait:'特性',item:'材料・アイテム',srv:'異次元の収容'};
+const CATN={base:'デビの基本',fuse:'融合のしくみ',trait:'特性',item:'材料・アイテム'};
 const WORDS=[
  ['デビエーション','base','収容して一緒に戦ったり、領地で働いたりしてくれる不思議な生き物。略してデビ。'],
  ['戦闘デビ','base','連れて歩くと一緒に戦うデビ。特性でプレイヤーも強くなる。'],
@@ -1315,16 +1315,11 @@ const WORDS=[
  ['無特性','trait','特性が1つもないデビ。'],
  ['色違い','trait','見た目がちがうデビ。特性あつかいで枠を1つ使う。生まれたのが同じ種類のときだけ残る。'],
  ['ハズレ特性','trait','憂鬱・陳腐・怠惰・怠け者など、マイナスの効果の特性。'],
- ['シナリオ専用スキル','trait','縦長のひし形のアイコンの技。これが付いていると、見た目が無特性でも無特性あつかいにならない。'],
  ['6つの傾向','trait','攻撃バフ・HPバフ・物理攻撃力・特殊攻撃力・物理防御力・特殊防御力。融合のたびにランダムで決まる。'],
  ['種族変異誘発剤','item','材料に入れると、その種類のくじが1個につき5000増える。'],
  ['混沌変異誘発剤','item','混沌版のデビにする誘発剤。異次元の大猫・レッド・ドラゴン・冬の精・ミスターウィッシュ・ミニチュア特異点の5種類。'],
  ['混沌デビ','item','混沌変異誘発剤で生まれる特別なデビ。混沌の特性が付く。融合回数は0（混沌・蝶の夢は例外っぽい）。'],
  ['シーズン誘発剤','item','月の予兆・逆行する星・異形との共生・グラビティアビスの変異誘発剤。決まったデビに色違いを付けるけど、その色違いは融合で引き継げない。'],
- ['異次元の収容','srv','融合のルールが多いシナリオ。異次元・混沌の特性と、技（スキル）がある。'],
- ['技（スキル）','srv','異次元の収容で覚える技。最大3つ。'],
- ['スキル変異誘発剤','srv','異次元の収容で技を付ける誘発剤。'],
- ['逆位エネルギーランク','srv','グレードS/A/Bのこと。収容したときに陣営がもらえる逆位エネルギーが変わる。融合では引き継がれない。']
 ];
 const WMAP=Object.fromEntries(WORDS.map(w=>[w[0],w]));
 const T=(w,label)=>`<button class="t" data-t="${w}">${label||w}</button>`;
@@ -1849,17 +1844,7 @@ const BASIC=[
   <li>ただし、たまに外れたという話もあるし、ゲームの説明に書いてあるルールではないので、アップデートで変わるかもしれない。</li>
  </ul>
  <div class="note"><b>このサイトについて</b>　けいさん機やつくり方ナビは、画面の%どおりに計算しているよ。66.7%も「66.7%」として出すので、そのつもりで使ってね。</div>`},
-{t:'異次元の収容だけのこと',h:()=>`
- <p>シナリオ「${T('異次元の収容')}」のサーバーは、融合のルールが少し多いよ。ほかのシナリオで遊ぶなら読み飛ばしてOK。</p>
- <ul>
-  <li>特性は5種類。共通・タイプ・変異はどのシナリオでも効く。「異次元」（召喚したときの攻撃力・HPなどが上がる）と「混沌」は、このシナリオでだけ効く。</li>
-  <li>デビが${T('技（スキル）')}を覚える（最大3つ）。</li>
-  <li>${T('種族変異誘発剤')}：ボスを倒して勝利のバッジ → 4体のボスのショップで種コード（1日3つまで）→ 拠点で誘発剤にする（共生レベル8から）。</li>
-  <li>${T('スキル変異誘発剤')}：技を付ける誘発剤。</li>
-  <li>${T('混沌変異誘発剤')}：混沌ボス（カオスの試練、共生レベル9から）を倒して集める。</li>
-  <li>グレード S/A/B は「${T('逆位エネルギーランク')}」。</li>
- </ul>
- <div class="note"><b>けいさん機について</b>　けいさん機は通常サーバーの計算だよ。異次元・技の枠は入っていない。</div>`}
+
 ];
 const BASICFIN=()=>`
  <h3>基本のまとめ</h3>
@@ -2964,12 +2949,13 @@ function nvPlan(){
       txt:`今度は${trShort(TR[y])}持ちを親に、${trShort(TR[c])}持ちを材料に。これで同じ特性セットが2体そろう。`});
   }
   if(it){
-    fz.push({ttl:`${trShort(TR[Mt])}を足す`,cfg:{p:[NT(P0(S,set),T.length===2?'1体目でできた子':'回数が残ってる子'),NT(P0(S,set),T.length===2?'2体目でできた子':'回数が残ってる子')],m:[MI(NV.m),MI(NV.m),MD(S)],goal:full},
-      txt:`${T.length?'同じ特性セットの2体を親に、':'無特性2体を親に、'}${itemShort(it)}を2つ材料に（1つで0.5点、2つで1点＝100%）。`});
+    if(isF(NV.m)) fz.push(...furnPrep(S,NV.m,Mt));
+    fz.push({add:1,ttl:`${trShort(TR[Mt])}を足す`,cfg:{p:[NT(P0(S,set),T.length===2?'1体目でできた子':'回数が残ってる子'),NT(P0(S,set),T.length===2?'2体目でできた子':'回数が残ってる子')],m:[MUTX(S,NV.m,Mt),MUTX(S,NV.m,Mt),MD(S)],goal:full},
+      txt:`${T.length?'同じ特性セットの2体を親に、':'無特性2体を親に、'}${isF(NV.m)?trShort(TR[Mt])+'持ちを2体':itemShort(it)+'を2つ'}材料に（1つで0.5点、2つで1点＝100%）。`});
   }
   fz.forEach(f=>{f.r=nvRun(f.cfg); fuse+=1; blank+=1; steps.push(Object.assign({k:'fuse'},f));});
   const top=Object.assign({},full,{dg:NV.sdg,bl:NV.sbl}), part={dg:NV.pdg,bl:NV.pbl};
-  const l1m=it?[MD(S,set),MI(NV.m),MI(NV.m)]:[MD(S,set),MD(S),MD(S)];
+  const l1m=it?[MD(S,set),MUTX(S,NV.m,Mt),MUTX(S,NV.m,Mt)]:[MD(S,set),MD(S),MD(S)];
   const l1={p:[P0(S,top),P0(S,part)],m:l1m,goal:full}, l2={p:[P0(S,Object.assign({},full,{dg:NV.sdg,bl:NV.sbl})),P0(S,part)],m:[MD(S,full),MD(S),MD(S)],goal:full};
   const ex=nvExp(NV.sdg,NV.sbl,NV.pdg,NV.pbl);
   steps.push({k:'loop',cfg:l1,cfg2:l2,r:nvRun(l1),r2:nvRun(l2),ex});
@@ -2977,6 +2963,14 @@ function nvPlan(){
   return {S,D,T,it,Mt,full,steps,fuse,blank,anim:it?4:0};
 }
 const NT=(o,t)=>Object.assign(o,{note:t});
+/* 家具の特性は集めにくいので、先に「家具の特性持ち」を作って増やし、それを材料にする（ユッケ 2026-12-08） */
+const isF=k=>!!k&&k[0]==='f';
+const MUTX=(S,k,Mt,note)=>isF(k)?NT(MD(S,{m:Mt}),note||trShort(TR[Mt])+'持ち（回数0でOK）'):MI(k);
+const furnPrep=(S,k,Mt)=>{const n=trShort(TR[Mt]), nm=itemShort(ITEM[k]); return [
+ {ttl:`先に${n}持ちを作る`,cfg:{p:[P0(S),P0(S)],m:[MI(k),MI(k)],goal:{m:Mt}},
+  txt:`家具の特性は動物とちがって集めにくいから、先に${n}持ちのデビを作って、増やしてから使うやり方の一例。無特性2体を親に、${nm}を2つ材料に（2つで100%）。`},
+ {ttl:`${n}持ちをふやす`,cfg:{p:[NT(P0(S,{m:Mt}),'今作った子'),P0(S)],m:[MD(S),MD(S),MD(S)],goal:{m:Mt}},
+  txt:`今作った子と無特性を親に、無特性3体を材料に。生まれた子でくり返せば、家具を使わずに${n}持ちを増やせる。親にした子（回数0）も材料に使えるよ。このあと材料に2体使う。`}];};
 const nvTok=(o,role,showLv)=>{
   if(o.k==='item') return tok({k:'i',tag:role,nm:itemShort(ITEM[o.it]),trs:[['m',trShort(TR[ITEM[o.it].trait])]]});
   const trs=['c','r','m'].filter(g=>o[g]).map(g=>[g,trShort(TR[o[g]])]);
@@ -3082,7 +3076,7 @@ function renderNavi(still){
     const f=SM[route].first, set={}; P.T.forEach(([g,t])=>set[g]=t);
     const cfg={p:[f.a.blk?P0(S):nvObj(S,f.a,1),f.q?nvObj(S,f.q,1):P0(S)],m:f.ms.map(m=>nvObj(S,m)),goal:route==='g'?set:P.full};
     steps=[{k:'bfirst',cfg,r:nvRun(cfg),rt:route,rn:RN}];
-    if(route==='g'){ const ad=P.steps.find(x=>x.k==='fuse'&&x.cfg.m.some(m=>m.k==='item')); if(ad) steps.push(ad); }
+    if(route==='g'){ const ai=P.steps.findIndex(x=>x.k==='fuse'&&x.add); if(ai>=0){ if(isF(NV.m)) steps.push(...P.steps.slice(ai-2,ai)); steps.push(P.steps[ai]); } }
     steps.push(LP);
   }
   if(route==='m'||route==='f'){
@@ -3101,12 +3095,13 @@ function renderNavi(still){
         cfg:{p:[NT(P0(S,set),'◆前のSTEPで生まれた子'),P0(S)],m:[NT(MD(S,xs),'★前のSTEPで親Aにした子でOK（回数0）'),MD(S,ys),MD(S)],goal:set}});
     }
     if(P.it){
-      steps.push({k:'fuse',ttl:`${trShort(TR[P.Mt])}を足す`,txt:`${T2?'新しい方の2つ持ち':nX+'持ち（融合回数が残ってるもの）'}と無特性を親に、素材に${T2?'融合回数0の2つ持ち':nX+'持ち'}と${itemShort(P.it)}を2つ。全部の枠が100%になる。`,
-        cfg:{p:[NT(P0(S,set),T2?'前のSTEPで生まれた子':'回数が残ってる子'),P0(S)],m:[NT(MD(S,set),T2?'◆前のSTEPで親Aにした子（回数0）':'回数0でもOK'),MI(P.m||NV.m),MI(P.m||NV.m)],goal:P.full}});
+      if(isF(NV.m)) furnPrep(S,NV.m,P.Mt).forEach(f=>steps.push(Object.assign({k:'fuse'},f)));
+      steps.push({k:'fuse',ttl:`${trShort(TR[P.Mt])}を足す`,txt:`${T2?'新しい方の2つ持ち':nX+'持ち（融合回数が残ってるもの）'}と無特性を親に、素材に${T2?'融合回数0の2つ持ち':nX+'持ち'}と${isF(NV.m)?trShort(TR[P.Mt])+'持ちを2体':itemShort(P.it)+'を2つ'}。全部の枠が100%になる。`,
+        cfg:{p:[NT(P0(S,set),T2?'前のSTEPで生まれた子':'回数が残ってる子'),P0(S)],m:[NT(MD(S,set),T2?'◆前のSTEPで親Aにした子（回数0）':'回数0でもOK'),MUTX(S,P.m||NV.m,P.Mt),MUTX(S,P.m||NV.m,P.Mt)],goal:P.full}});
     }
     if(route==='f'){
-      const T2b=P.T.length===2, fm=T2b?(P.it?[NT(MD(S,P.full),'前のSTEPでできた子'),NT(MD(S,set),'回数0の2つ持ち'),MI(NV.m)]:[NT(MD(S,set),'前のSTEPまでの2体（回数0でOK）'),NT(MD(S,set),'前のSTEPまでの2体（回数0でOK）'),MD(S)]):[NT(MD(S,P.full),'前のSTEPでできた子'),MD(S,xs),MI(NV.m)];
-      steps.push({k:'fuse',ttl:'5/5の無特性2体で仕上げる',txt:`親は2体とも5/5の無特性。素材に${T2b?(P.it?'さっき作った完成品・融合回数0の2つ持ち・'+itemShort(P.it)+'1つ':'2つ持ち2体と無特性1体'):'完成品・'+nX+'持ち・'+itemShort(P.it)+'1つ'}を入れる。特性は素材から100%入って、異能・活性は親の5/5を引きつぐ（子が5/5になるのは約${pct(lvDist('dg',5,5)[5]*lvDist('bl',5,5)[5])}）。`,
+      const T2b=P.T.length===2, fm=T2b?(P.it?[NT(MD(S,P.full),'前のSTEPでできた子'),NT(MD(S,set),'回数0の2つ持ち'),MUTX(S,NV.m,P.Mt)]:[NT(MD(S,set),'前のSTEPまでの2体（回数0でOK）'),NT(MD(S,set),'前のSTEPまでの2体（回数0でOK）'),MD(S)]):[NT(MD(S,P.full),'前のSTEPでできた子'),MD(S,xs),MUTX(S,NV.m,P.Mt)];
+      steps.push({k:'fuse',ttl:'5/5の無特性2体で仕上げる',txt:`親は2体とも5/5の無特性。素材に${T2b?(P.it?'さっき作った完成品・融合回数0の2つ持ち・'+(isF(NV.m)?trShort(TR[P.Mt])+'持ち1体':itemShort(P.it)+'1つ'):'2つ持ち2体と無特性1体'):'完成品・'+nX+'持ち・'+(isF(NV.m)?trShort(TR[P.Mt])+'持ち1体':itemShort(P.it)+'1つ')}を入れる。特性は素材から100%入って、異能・活性は親の5/5を引きつぐ（子が5/5になるのは約${pct(lvDist('dg',5,5)[5]*lvDist('bl',5,5)[5])}）。`,
         cfg:{p:[P0(S),P0(S)],m:fm,goal:P.full},lv:1});
     }
     steps.forEach(x=>{if(x.k==='fuse') x.r=nvRun(x.cfg);});
@@ -3181,7 +3176,7 @@ function renderNavi(still){
   });
   {
     const full=P.full, top=Object.assign({},full,{dg:5,bl:5});
-    const m100=P.T.map(([g,t])=>MD(S,{[g]:t})); if(P.it) m100.push(MI(NV.m)); while(m100.length<3) m100.push(MD(S));
+    const m100=P.T.map(([g,t])=>MD(S,{[g]:t})); if(P.it) m100.push(MUTX(S,NV.m,P.Mt)); while(m100.length<3) m100.push(MD(S));
     const q1={p:[P0(S,top),P0(S)],m:m100,goal:full}, q2={p:[P0(S,top),P0(S)],m:[MD(S),MD(S),MD(S)],goal:full}, q3={p:[P0(S),P0(S)],m:[MD(S,full),MD(S),MD(S)],goal:full};
     const r1=nvRun(q1), r2=nvRun(q2), r3=nvRun(q3);
     NVCFG.push(q1); const j1=NVCFG.length-1; NVCFG.push(q2); const j2=NVCFG.length-1; NVCFG.push(q3); const j3=NVCFG.length-1;
